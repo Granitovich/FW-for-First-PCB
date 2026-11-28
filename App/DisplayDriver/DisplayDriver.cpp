@@ -440,18 +440,18 @@ DisplayDriver::DisplayStatus DisplayDriver::drawImage(const uint16_t* image)
             {
                 return DisplayStatus::SendError;
             }
+            break;
         }
-        break;
         case DisplayDriver::Landscape:
         {
             uint16_t (*ptr_2d)[DisplayDriverConstant::WIDTH] = (uint16_t(*)[DisplayDriverConstant::WIDTH])image;
-            if(!setImage(0, 0, DisplayDriverConstant::WIDTH, DisplayDriverConstant::HEIGHT, (uint16_t*) ptr_2d))
+            if(!setImage(0, 0, DisplayDriverConstant::HEIGHT, DisplayDriverConstant::WIDTH, (uint16_t*) ptr_2d))
             {
                 return DisplayStatus::SendError;
             }
+            break;
         
         }
-        break;
         case DisplayDriver::PortraitInverted:
         {
             uint16_t (*ptr_2d)[DisplayDriverConstant::WIDTH] = (uint16_t(*)[DisplayDriverConstant::WIDTH])image;
@@ -459,18 +459,18 @@ DisplayDriver::DisplayStatus DisplayDriver::drawImage(const uint16_t* image)
             {
                 return DisplayStatus::SendError;
             }
+            break;
         
         }
-        break;
         case DisplayDriver::LandscapeInverted:
         {
             uint16_t (*ptr_2d)[DisplayDriverConstant::WIDTH] = (uint16_t(*)[DisplayDriverConstant::WIDTH])image;
-            if(!setImage(0, 0, DisplayDriverConstant::WIDTH, DisplayDriverConstant::HEIGHT, (uint16_t*) ptr_2d))
+            if(!setImage(0, 0, DisplayDriverConstant::HEIGHT, DisplayDriverConstant::WIDTH, (uint16_t*) ptr_2d))
             {
                 return DisplayStatus::SendError;
             }
+            break;
         }
-        break;
     }    
     
 

@@ -14,10 +14,10 @@ bool Application::DisplayManager::createInit()
 
     if(!m_sdCardManager.init())
     {
-        driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
+        driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Landscape);
         driver.fillScreen(DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawImage((const uint16_t*)Images::MemoryCardErrorPortrait);
-        driver.brightSet( static_cast<DriverLayer::DisplayDriver::DriverBrightness>(m_storage.getSettings().brightLevel));
+        driver.drawImage((const uint16_t*)Images::MemoryCardErrorLandscape);
+        driver.brightSet( static_cast<DriverLayer::DisplayDriver::DriverBrightness>(DriverLayer::DisplayDriver::BrightnessLevel_MAX));
         return false;
     }
 
