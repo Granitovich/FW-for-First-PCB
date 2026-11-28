@@ -33,7 +33,7 @@ bool Application::DisplayManager::createInit()
     driver.drawString(25, 110, "Version:", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::EMERALD, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
     driver.drawString(40, 130, m_storage.getVersion().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-
+    driver.drawImage((const uint16_t*)Images::MemoryCardErrorPortrait);
     HAL_Delay(2000);
     driver.fillScreen(DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 

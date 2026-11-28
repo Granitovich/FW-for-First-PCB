@@ -608,6 +608,7 @@ void HAL_GPIO_EXTI_Falling_Callback(uint16_t GPIO_Pin)
     buttonSetPressed = true;
   }
 }
+
 /* USER CODE END 4 */
 
 /**
