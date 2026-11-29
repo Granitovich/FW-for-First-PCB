@@ -11,12 +11,11 @@ bool Application::DisplayManager::createInit()
     sensor.run();
 
     driver.init();
-
+    m_storage.restoreSettings();
     if(!m_sdCardManager.init())
     {
-        driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Landscape);
-        driver.fillScreen(DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawImage((const uint16_t*)Images::MemoryCardErrorLandscape);
+        driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
+        driver.drawImage((const uint16_t*)Images::MemoryCardErrorPortrait);
         driver.brightSet( static_cast<DriverLayer::DisplayDriver::DriverBrightness>(DriverLayer::DisplayDriver::BrightnessLevel_MAX));
         return false;
     }
@@ -33,7 +32,6 @@ bool Application::DisplayManager::createInit()
     driver.drawString(25, 110, "Version:", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::EMERALD, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
     driver.drawString(40, 130, m_storage.getVersion().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-    driver.drawImage((const uint16_t*)Images::MemoryCardErrorPortrait);
     HAL_Delay(2000);
     driver.fillScreen(DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
@@ -353,7 +351,7 @@ bool Application::DisplayManager::createAnimation()
     {
         driver.fillScreen(DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
         driver.drawString(15, 10, "Animation", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawString(400, 50, "Mode", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
+        driver.drawString(40, 50, "Mode", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         m_sdCardManager.openFile(fileCountName);
         m_sdCardManager.readFile(readWriteBuffer);
@@ -365,7 +363,7 @@ bool Application::DisplayManager::createAnimation()
         driver.drawString(0, 90, "Image found", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
         driver.drawString(0, 110, "In SD card:", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
         driver.drawString(50, 130, getImagesCount().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-
+        HAL_Delay(1000);
         m_sdCardManager.openFile(fileImagesName);
 
         currentAnimationsState = DisplayAnimationsState::Animate;
