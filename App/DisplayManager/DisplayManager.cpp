@@ -55,10 +55,8 @@ bool Application::DisplayManager::createInit()
 {
     DriverLayer::SensorDriver::SensorStatus statusOk = DriverLayer::SensorDriver::SensorStatus::OK; 
 
-    if (!driver.init())
-    {
-        return false;
-    }
+    driver.init();
+  
 
     if (!m_storage.restoreSettings())
     {
