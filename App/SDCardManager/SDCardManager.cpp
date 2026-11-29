@@ -1,7 +1,4 @@
 #include "SDCardManager.hpp"
-extern FATFS fs;
-extern FIL  file;
-extern UINT br;
 
 bool Application::SDCardManager::init() 
 {
@@ -37,11 +34,11 @@ bool Application::SDCardManager::readImage(uint16_t* imageBuffer, uint32_t buffe
     }
     return true;
 }
-bool Application::SDCardManager::readFile(char* fileBuffer) 
+bool Application::SDCardManager::readFile(char* fileBuffer, uint32_t bufferSize) 
 {
     FRESULT res;
     res = f_read(&file, fileBuffer,  f_size(&file), &br);
-    if (res != FR_OK || br != f_size(&file))
+    if (res != FR_OK || br != bufferSize)
     {
         return false;
     }

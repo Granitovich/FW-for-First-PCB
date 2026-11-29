@@ -1,4 +1,5 @@
 #include "DisplayManager.hpp"
+#include "DisplayDriver/Constants/Images.h"
 #include <etl/vector.h>
 #include <etl/to_string.h>
 #include <stdint.h>
@@ -7,11 +8,11 @@
 bool Application::DisplayManager::tryResolveSDCardIssue(uint32_t tryCount)
 {
     driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
-    driver.drawImage((const uint16_t *)Images::MemoryCardErrorPortrait);
+    driver.drawImage((const uint16_t *)Images::MemoryCardError);
     driver.brightSet(static_cast<DriverLayer::DisplayDriver::DriverBrightness>(DriverLayer::DisplayDriver::BrightnessLevel_MAX));
 
     uint32_t counter = 0;
-    // Try to connect to sd
+    // Try to connect to sensor
     while (!m_sdCardManager.init())
     {
         if(counter >= tryCount)
@@ -21,23 +22,55 @@ bool Application::DisplayManager::tryResolveSDCardIssue(uint32_t tryCount)
         HAL_Delay(2000);
         counter++;
     }
-    driver.drawImage((const uint16_t *)Images::SDCardResolvedIssue);
+    driver.drawImage((const uint16_t *)Images::SystemIssuesResolved);
     HAL_Delay(1000);
     driver.brightSet(static_cast<DriverLayer::DisplayDriver::DriverBrightness>(m_storage.getSettings().brightLevel));
     return true;
 }
+
+bool Application::DisplayManager::tryResolveSensorIssue(uint32_t tryCount)
+{
+    driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
+    driver.drawImage((const uint16_t *)Images::TempSensorFail);
+    driver.brightSet(static_cast<DriverLayer::DisplayDriver::DriverBrightness>(DriverLayer::DisplayDriver::BrightnessLevel_MAX));
+
+    uint32_t counter = 0;
+    // Try to connect to sd
+    while (sensor.init() != DriverLayer::SensorDriver::SensorStatus::OK)
+    {
+        if(counter >= tryCount)
+        {
+            return false;
+        }
+        HAL_Delay(2000);
+        counter++;
+    }
+    driver.drawImage((const uint16_t *)Images::SystemIssuesResolved);
+    HAL_Delay(1000);
+    driver.brightSet(static_cast<DriverLayer::DisplayDriver::DriverBrightness>(m_storage.getSettings().brightLevel));
+    return true;
+}
+
 bool Application::DisplayManager::createInit()
 {
-    sensor.init();
-    sensor.setMode(DriverLayer::SensorDriver::SensorMeasurementMode::SingleShot);
-    sensor.run();
+    DriverLayer::SensorDriver::SensorStatus statusOk = DriverLayer::SensorDriver::SensorStatus::OK; 
 
     driver.init();
+
     m_storage.restoreSettings();
+
     if (!m_sdCardManager.init())
     {
         tryResolveSDCardIssue(UINT32_MAX);
     }
+
+    if( sensor.init() != statusOk )
+    {
+        tryResolveSensorIssue(UINT32_MAX);
+    }
+
+    sensor.setMode(DriverLayer::SensorDriver::SensorMeasurementMode::SingleShot);
+    sensor.run();
 
     driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
 
@@ -365,7 +398,7 @@ bool Application::DisplayManager::createAnimation()
         driver.drawString(40, 50, "Mode", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         m_sdCardManager.openFile(fileCountName);
-        m_sdCardManager.readFile(readWriteBuffer);
+        m_sdCardManager.readFile(readWriteBuffer, sizeof(readWriteBuffer));
         m_sdCardManager.closeFile();
 
         frameCount = getFrameCount();

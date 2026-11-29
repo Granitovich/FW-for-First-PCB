@@ -57,12 +57,9 @@ TIM_HandleTypeDef htim2;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
-bool transferComplete     = false;
-bool buttonChangedPressed = false;
-bool buttonSetPressed     = false;
-FATFS fs;
-FIL  file;
-UINT br;
+volatile bool transferComplete     = false;
+volatile bool buttonChangedPressed = false;
+volatile bool buttonSetPressed     = false;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/

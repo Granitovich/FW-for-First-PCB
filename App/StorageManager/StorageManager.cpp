@@ -140,8 +140,8 @@ bool Application::StorageManager::verifyData(SettingsData &data) {
   }
 
   if ((data.versionMajor != version.MAJOR) &&
-      (data.currentMode != version.MINOR) &&
-      (data.currentMode != version.PATCH)) {
+      (data.versionMinor != version.MINOR) &&
+      (data.versionPatch != version.PATCH)) {
     return false;
   }
 

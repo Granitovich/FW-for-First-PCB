@@ -16,12 +16,14 @@ namespace Application
         bool init();
         bool openFile(const char* filename);
         bool readImage(uint16_t* imageBuffer, uint32_t bufferSize);
-        bool readFile(char* fileBuffer);
+        bool readFile(char* fileBuffer, uint32_t bufferSize);
         bool seekFile(const char* filename, uint32_t offset);
         bool closeFile();
        
     private:
-      
+    FATFS fs;
+    FIL  file;
+    UINT br;  
        
     };
 }

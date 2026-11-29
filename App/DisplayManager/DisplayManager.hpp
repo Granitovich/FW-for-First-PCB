@@ -79,10 +79,11 @@ private:
 
   bool animation();
   bool sensorExecute();
-  bool sensorNeedDataUpdate;
+  bool sensorNeedDataUpdate = false;;
   uint32_t getFrameCount();
   etl::string<Application::DisplayManager::maxCountLength> getImagesCount();
   bool tryResolveSDCardIssue(uint32_t tryCount);
+  bool tryResolveSensorIssue(uint32_t tryCount);
   
   uint16_t imageBuffer[DriverLayer::DisplayDriver::DisplayDriverConstant::WIDTH * DriverLayer::DisplayDriver::DisplayDriverConstant::HEIGHT];
   char readWriteBuffer[maxCountLength];

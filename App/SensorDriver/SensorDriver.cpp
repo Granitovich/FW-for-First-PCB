@@ -232,11 +232,11 @@ void DriverLayer::SensorDriver::convertData()
     float humPercent = (float)((float)rawHumidity / 512.0f);
 
     /* Store the converted values back to m_data */
-    m_data.temperature = static_cast<uint32_t>(tempCelsius * 100.0f); // Store as 0.01 degree Celsius
+    m_data.temperature = static_cast<int32_t>(tempCelsius * 100.0f);
     m_data.humidity    = static_cast<uint32_t>(humPercent * 100.0f);    // Store as 0.01 %RH
 
     m_data.temperatureStr = convertToBuffer( m_data.temperature);
-    m_data.humidityStr    = convertToBuffer( m_data.humidity);
+    m_data.humidityStr    = convertToBuffer(static_cast<int32_t>(m_data.humidity));
 }
 
 
@@ -258,23 +258,21 @@ DriverLayer::SensorDriver::SensorStatus DriverLayer::SensorDriver::getStatus()
     }
 }
 
-etl::string<DriverLayer::SensorDriver::ENS210_STRING_BUFFER_SIZE> DriverLayer::SensorDriver::convertToBuffer(uint32_t data)
+etl::string<DriverLayer::SensorDriver::ENS210_STRING_BUFFER_SIZE> DriverLayer::SensorDriver::convertToBuffer(int32_t data)
 {
     etl::string<ENS210_STRING_BUFFER_SIZE> etlString;
-    char stringBufffer[ENS210_STRING_BUFFER_SIZE];
+    char stringBuffer[ENS210_STRING_BUFFER_SIZE];
+    const bool isNegative = data < 0;
+    const uint32_t magnitude = isNegative
+        ? static_cast<uint32_t>(-static_cast<int64_t>(data))
+        : static_cast<uint32_t>(data);
 
-    snprintf(stringBufffer, sizeof(stringBufffer), "%lu",
-            data);
-    etlString.repair();
-
-    stringBufffer[6] = stringBufffer[2];
-    stringBufffer[7] = stringBufffer[3];
-    stringBufffer[2] = '.';
-    stringBufffer[3] = stringBufffer[6];
-    stringBufffer[4] = stringBufffer[7];
-    stringBufffer[5] = '\0';
+    snprintf(stringBuffer, sizeof(stringBuffer), "%s%lu.%02lu",
+             isNegative ? "-" : "",
+             static_cast<unsigned long>(magnitude / 100),
+             static_cast<unsigned long>(magnitude % 100));
     
-    etlString = stringBufffer;
+    etlString = stringBuffer;
 
     return etlString;
 }
