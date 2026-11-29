@@ -4,7 +4,7 @@
 #include <cstdlib>
 using namespace DriverLayer;
 
-extern bool transferComplete;
+extern volatile bool transferComplete;
 extern TIM_HandleTypeDef htim2;
 uint8_t DisplayDriver::transferDmaBuffer[DisplayDriver::DisplayDriverConstant::DMA_BUFFER_SIZE];
 /*
@@ -275,18 +275,16 @@ void DisplayDriver::displayReset()
 bool DisplayDriver::writeCmd(const uint8_t cmd)
 {
 	dcSet(false);
+    transferComplete = false;
 
 	if ( HAL_OK != HAL_SPI_Transmit_DMA(m_config.hspi, &cmd, sizeof(cmd)) )
 	{
 		return false;
 	}
-    while (m_config.hspi->State == HAL_SPI_STATE_BUSY_TX) {};
-    //TODO: check without delay
     
-    
+    while(!transferComplete) {}
+
     return true;
-
-
 }
 
 bool DisplayDriver::writeData(const uint8_t *const buff, const size_t buff_size)
@@ -297,18 +295,15 @@ bool DisplayDriver::writeData(const uint8_t *const buff, const size_t buff_size)
     {
         transferDmaBuffer[i] = buff[i];
     }
-    while(!transferComplete);
-    
-    csSet(true);
-    csSet(false);
+
+    transferComplete = false;
+
     if (HAL_OK != HAL_SPI_Transmit_DMA(m_config.hspi, transferDmaBuffer, buff_size))
     {
         return false;
     }
-  
-
-    //while (m_config.hspi->State == HAL_SPI_STATE_BUSY_TX) {};
-
+    while(!transferComplete) {}
+    
     return true;
 }
 
@@ -445,18 +440,18 @@ DisplayDriver::DisplayStatus DisplayDriver::drawImage(const uint16_t* image)
             {
                 return DisplayStatus::SendError;
             }
+            break;
         }
-        break;
         case DisplayDriver::Landscape:
         {
             uint16_t (*ptr_2d)[DisplayDriverConstant::WIDTH] = (uint16_t(*)[DisplayDriverConstant::WIDTH])image;
-            if(!setImage(0, 0, DisplayDriverConstant::WIDTH, DisplayDriverConstant::HEIGHT, (uint16_t*) ptr_2d))
+            if(!setImage(0, 0, DisplayDriverConstant::HEIGHT, DisplayDriverConstant::WIDTH, (uint16_t*) ptr_2d))
             {
                 return DisplayStatus::SendError;
             }
+            break;
         
         }
-        break;
         case DisplayDriver::PortraitInverted:
         {
             uint16_t (*ptr_2d)[DisplayDriverConstant::WIDTH] = (uint16_t(*)[DisplayDriverConstant::WIDTH])image;
@@ -464,18 +459,18 @@ DisplayDriver::DisplayStatus DisplayDriver::drawImage(const uint16_t* image)
             {
                 return DisplayStatus::SendError;
             }
+            break;
         
         }
-        break;
         case DisplayDriver::LandscapeInverted:
         {
             uint16_t (*ptr_2d)[DisplayDriverConstant::WIDTH] = (uint16_t(*)[DisplayDriverConstant::WIDTH])image;
-            if(!setImage(0, 0, DisplayDriverConstant::WIDTH, DisplayDriverConstant::HEIGHT, (uint16_t*) ptr_2d))
+            if(!setImage(0, 0, DisplayDriverConstant::HEIGHT, DisplayDriverConstant::WIDTH, (uint16_t*) ptr_2d))
             {
                 return DisplayStatus::SendError;
             }
+            break;
         }
-        break;
     }    
     
 
@@ -499,7 +494,7 @@ bool DisplayDriver::setImage(const uint16_t x, const uint16_t y, const uint16_t 
         return false;
     }
 
-    //csSet(true);
+    csSet(true);
 
     return true;
 }
@@ -599,6 +594,7 @@ DisplayDriver::DisplayStatus DisplayDriver::fillRectangle(uint16_t x, uint16_t y
             tbuf[x] = data[0];
             tbuf[x + 1] = data[1];
         }
+        transferComplete = false;
 
         if ( HAL_OK != HAL_SPI_Transmit_DMA(m_config.hspi, tbuf, sizeof(tbuf)) )
         {
@@ -607,7 +603,7 @@ DisplayDriver::DisplayStatus DisplayDriver::fillRectangle(uint16_t x, uint16_t y
         else
         {
             /*Try reduce delay*/
-        while (m_config.hspi->State == HAL_SPI_STATE_BUSY_TX) {};
+        while(!transferComplete) {}
         }
     }
 

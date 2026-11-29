@@ -109,39 +109,39 @@ bool Application::StorageManager::writeSettings(SettingsData &data) {
 
 bool Application::StorageManager::verifyData(SettingsData &data) {
 
-  if ((data.brightLevel != BrightnessModes::Brightness_5) &&
-      (data.brightLevel != BrightnessModes::Brightness_10) &&
-      (data.brightLevel != BrightnessModes::Brightness_30) &&
-      (data.brightLevel != BrightnessModes::Brightness_40) &&
+  if ((data.brightLevel != BrightnessModes::Brightness_5)  ||
+      (data.brightLevel != BrightnessModes::Brightness_10) ||
+      (data.brightLevel != BrightnessModes::Brightness_30) ||
+      (data.brightLevel != BrightnessModes::Brightness_40) ||
       (data.brightLevel != BrightnessModes::Brightness_MAX)) {
     return false;
   }
 
-  if ((data.animationTime != AnimationTimeModes::AnimationTime_1s)  &&
-      (data.animationTime != AnimationTimeModes::AnimationTime_3s)  &&
-      (data.animationTime != AnimationTimeModes::AnimationTime_5s)  &&
-      (data.animationTime != AnimationTimeModes::AnimationTime_10s) &&
+  if ((data.animationTime != AnimationTimeModes::AnimationTime_1s)  ||
+      (data.animationTime != AnimationTimeModes::AnimationTime_3s)  ||
+      (data.animationTime != AnimationTimeModes::AnimationTime_5s)  ||
+      (data.animationTime != AnimationTimeModes::AnimationTime_10s) ||
       (data.animationTime != AnimationTimeModes::AnimationTime_25s)) {
     return false;
   }
 
-  if ((data.sensorTime != SensorTimeModes::SensorTime_1s)  &&
-      (data.sensorTime != SensorTimeModes::SensorTime_3s)  &&
-      (data.sensorTime != SensorTimeModes::SensorTime_5s)  &&
-      (data.sensorTime != SensorTimeModes::SensorTime_10s) &&
+  if ((data.sensorTime != SensorTimeModes::SensorTime_1s)  ||
+      (data.sensorTime != SensorTimeModes::SensorTime_3s)  ||
+      (data.sensorTime != SensorTimeModes::SensorTime_5s)  ||
+      (data.sensorTime != SensorTimeModes::SensorTime_10s) ||
       (data.sensorTime != SensorTimeModes::SensorTime_25s)) {
     return false;
   }
 
-  if ((data.currentMode != CurrentModes::SettingsMode) &&
-      (data.currentMode != CurrentModes::AnimationMode) &&
+  if ((data.currentMode != CurrentModes::SettingsMode)  ||
+      (data.currentMode != CurrentModes::AnimationMode) ||
       (data.currentMode != CurrentModes::SensorMode)) {
     return false;
   }
 
-  if ((data.versionMajor != version.MAJOR) &&
-      (data.currentMode != version.MINOR) &&
-      (data.currentMode != version.PATCH)) {
+  if ((data.versionMajor != version.MAJOR) ||
+      (data.versionMinor != version.MINOR) ||
+      (data.versionPatch != version.PATCH)) {
     return false;
   }
 

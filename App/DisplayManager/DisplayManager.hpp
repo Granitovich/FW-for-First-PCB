@@ -79,12 +79,14 @@ private:
 
   bool animation();
   bool sensorExecute();
-  bool sensorNeedDataUpdate;
-  uint32_t getFrameCount();
+  bool sensorNeedDataUpdate = false;;
+  uint32_t getFrameCount(uint32_t bytesRead);
   etl::string<Application::DisplayManager::maxCountLength> getImagesCount();
+  bool tryResolveSDCardIssue(uint32_t tryCount);
+  bool tryResolveSensorIssue(uint32_t tryCount);
   
   uint16_t imageBuffer[DriverLayer::DisplayDriver::DisplayDriverConstant::WIDTH * DriverLayer::DisplayDriver::DisplayDriverConstant::HEIGHT];
-  char readWriteBuffer[maxCountLength];
+  char readWriteBuffer[maxCountLength] = {};
  
   uint16_t (*imagePtr)[DriverLayer::DisplayDriver::DisplayDriverConstant::HEIGHT] = (uint16_t(*)[DriverLayer::DisplayDriver::DisplayDriverConstant::HEIGHT])imageBuffer;
 
@@ -97,6 +99,7 @@ private:
   bool isAnimationRunning = false;
   const uint32_t backFromAnimationDelay = 100; 
   uint32_t frameCount = 0;
+  const uint32_t animationTryCount = 10;
   
 };
 } // namespace Application

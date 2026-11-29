@@ -91,7 +91,7 @@ namespace DriverLayer
             ENS210_TRIALS  = 5,
             ENS210_TIMEOUT = 100,
 
-            ENS210_STRING_BUFFER_SIZE = 10,
+            ENS210_STRING_BUFFER_SIZE = 16,
             
             
         } SensorDriverConstant;
@@ -146,7 +146,7 @@ namespace DriverLayer
 
         typedef struct 
         {
-            uint32_t temperature;
+            int32_t temperature;
             uint32_t humidity;
             etl::string<ENS210_STRING_BUFFER_SIZE> temperatureStr;
             etl::string<ENS210_STRING_BUFFER_SIZE> humidityStr;
@@ -172,7 +172,7 @@ namespace DriverLayer
         bool reset();
         /* Reads measurement data from the ENS210. Returns false on I2C problems */
         void convertData();
-        etl::string<ENS210_STRING_BUFFER_SIZE> convertToBuffer(uint32_t data);
+        etl::string<ENS210_STRING_BUFFER_SIZE> convertToBuffer(int32_t data);
         SensorData   m_data;
         SensorConfig m_config;
     };
