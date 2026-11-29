@@ -4,6 +4,28 @@
 #include <stdint.h>
 #include <etl/string.h>
 
+bool Application::DisplayManager::tryResolveSDCardIssue(uint32_t tryCount)
+{
+    driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
+    driver.drawImage((const uint16_t *)Images::MemoryCardErrorPortrait);
+    driver.brightSet(static_cast<DriverLayer::DisplayDriver::DriverBrightness>(DriverLayer::DisplayDriver::BrightnessLevel_MAX));
+
+    uint32_t counter = 0;
+    // Try to connect to sd
+    while (!m_sdCardManager.init())
+    {
+        if(counter >= tryCount)
+        {
+            return false;
+        }
+        HAL_Delay(2000);
+        counter++;
+    }
+    driver.drawImage((const uint16_t *)Images::SDCardResolvedIssue);
+    HAL_Delay(1000);
+
+    return true;
+}
 bool Application::DisplayManager::createInit()
 {
     sensor.init();
@@ -12,26 +34,15 @@ bool Application::DisplayManager::createInit()
 
     driver.init();
     m_storage.restoreSettings();
-    if(!m_sdCardManager.init())
+    if (!m_sdCardManager.init())
     {
-        driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
-        driver.drawImage((const uint16_t*)Images::MemoryCardErrorPortrait);
-        driver.brightSet( static_cast<DriverLayer::DisplayDriver::DriverBrightness>(DriverLayer::DisplayDriver::BrightnessLevel_MAX));
-        
-        //Try to connect to sd
-        while (!m_sdCardManager.init())
-        {
-           HAL_Delay(2000);
-        }
-        driver.drawImage((const uint16_t*)Images::SDCardResolvedIssue);
-        HAL_Delay(1000);
-        
+        tryResolveSDCardIssue(UINT32_MAX);
     }
 
     driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
 
     driver.fillScreen(DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-    driver.brightSet( static_cast<DriverLayer::DisplayDriver::DriverBrightness>(m_storage.getSettings().brightLevel));
+    driver.brightSet(static_cast<DriverLayer::DisplayDriver::DriverBrightness>(m_storage.getSettings().brightLevel));
 
     driver.drawString(20, 10, "MemoryHub", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GOLD, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
     driver.drawString(20, 35, "Made with", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::EMERALD, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
@@ -76,21 +87,20 @@ bool Application::DisplayManager::mainMenuHadle(ButtonManager::ButtonState butto
             currentMenuState = static_cast<DisplayMainMenuState>(DisplayMainMenuState::MainMenu_InitialState);
             currentMenuIndex = 0;
             backToMenu = false;
-            if(isAnimationRunning)
+            if (isAnimationRunning)
             {
                 isAnimationRunning = false;
                 HAL_Delay(backFromAnimationDelay);
             }
         }
         createMenu();
-
     }
 
     if (buttonState == ButtonManager::ButtonState::LongPress)
     {
         backToMenu = true;
 
-        if(previousChangedButtonState == ButtonManager::ButtonState::LongPress)
+        if (previousChangedButtonState == ButtonManager::ButtonState::LongPress)
         {
             previousChangedButtonState = buttonState;
             return true;
@@ -109,8 +119,8 @@ bool Application::DisplayManager::mainMenuHadle(ButtonManager::ButtonState butto
 
         case DisplayMainMenuState::Animation:
         {
-           currentAnimationsState = DisplayAnimationsState::Animation_InitialState;
-           createAnimation();
+            currentAnimationsState = DisplayAnimationsState::Animation_InitialState;
+            createAnimation();
 
             break;
         }
@@ -127,15 +137,13 @@ bool Application::DisplayManager::mainMenuHadle(ButtonManager::ButtonState butto
         }
         previousMenuState = currentMenuState;
     }
-    
 
-
-    if(currentMenuState == DisplayMainMenuState::Animation && backToMenu && buttonState != ButtonManager::ButtonState::Pressing)
+    if (currentMenuState == DisplayMainMenuState::Animation && backToMenu && buttonState != ButtonManager::ButtonState::Pressing)
     {
         createAnimation();
     }
 
-    else if(currentMenuState == DisplayMainMenuState::Sensoring && backToMenu && buttonState != ButtonManager::ButtonState::Pressing)
+    else if (currentMenuState == DisplayMainMenuState::Sensoring && backToMenu && buttonState != ButtonManager::ButtonState::Pressing)
     {
         createSensor();
     }
@@ -145,11 +153,9 @@ bool Application::DisplayManager::mainMenuHadle(ButtonManager::ButtonState butto
     return true;
 }
 
-
-
 bool Application::DisplayManager::settingsHandle(ButtonManager::ButtonState buttonState)
 {
-    if(!backToMenu )
+    if (!backToMenu)
     {
         return true;
     }
@@ -166,12 +172,11 @@ bool Application::DisplayManager::settingsHandle(ButtonManager::ButtonState butt
         }
         currentSettingsState = static_cast<DisplaySettingsState>(currentSettingsIndex);
         createSettings();
-
     }
 
     if (buttonState == ButtonManager::ButtonState::LongPress)
     {
-        if(previousSetButtonState == ButtonManager::ButtonState::LongPress)
+        if (previousSetButtonState == ButtonManager::ButtonState::LongPress)
         {
             previousSetButtonState = buttonState;
             return true;
@@ -183,76 +188,74 @@ bool Application::DisplayManager::settingsHandle(ButtonManager::ButtonState butt
 
         switch (currentSettingsIndex)
         {
-            case DisplaySettingsState::Brightness:
+        case DisplaySettingsState::Brightness:
+        {
+            if (currentBrightnessIndex < m_storage.Brightness_Count)
             {
-                if (currentBrightnessIndex < m_storage.Brightness_Count)
-                {
-                    currentBrightnessIndex++;
-                }
-                else
-                {
-                    currentBrightnessIndex = 1;
-                }
-
-                StorageManager::SettingsData settingsData = {0, 0, 0, 0, 0, 0, 0};
-                settingsData.brightLevel = static_cast<uint16_t>(currentBrightnessIndex);
-
-                m_storage.writeSettings(settingsData);
-
-                driver.brightSet( static_cast<DriverLayer::DisplayDriver::DriverBrightness>(m_storage.getSettings().brightLevel));
-                currentSettingsState = DisplaySettingsState::Brightness;
-                createSettings();
-
-                break;
+                currentBrightnessIndex++;
             }
-            case DisplaySettingsState::AnimationTime:
+            else
             {
-                if (currentAnimationIndex < m_storage.AnimationTime_Count)
-                {
-                    currentAnimationIndex++;
-                }
-                else
-                {
-                    currentAnimationIndex = 1;
-                }
-
-                StorageManager::SettingsData settingsData = {0, 0, 0, 0, 0, 0, 0};
-                settingsData.animationTime = static_cast<uint16_t>(currentAnimationIndex);
-
-                m_storage.writeSettings(settingsData);
-
-                currentSettingsState = DisplaySettingsState::AnimationTime;
-                createSettings();
-
-                break;
+                currentBrightnessIndex = 1;
             }
-            case DisplaySettingsState::SensTime:
+
+            StorageManager::SettingsData settingsData = {0, 0, 0, 0, 0, 0, 0};
+            settingsData.brightLevel = static_cast<uint16_t>(currentBrightnessIndex);
+
+            m_storage.writeSettings(settingsData);
+
+            driver.brightSet(static_cast<DriverLayer::DisplayDriver::DriverBrightness>(m_storage.getSettings().brightLevel));
+            currentSettingsState = DisplaySettingsState::Brightness;
+            createSettings();
+
+            break;
+        }
+        case DisplaySettingsState::AnimationTime:
+        {
+            if (currentAnimationIndex < m_storage.AnimationTime_Count)
             {
-                if (currentSensorIndex < m_storage.SensorTime_Count)
-                {
-                    currentSensorIndex++;
-                }
-                else
-                {
-                    currentSensorIndex = 1;
-                }
-
-                StorageManager::SettingsData settingsData = {0, 0, 0, 0, 0, 0, 0};
-                settingsData.sensorTime = static_cast<uint16_t>(currentSensorIndex);
-
-                m_storage.writeSettings(settingsData);
-
-                currentSettingsState = DisplaySettingsState::SensTime;
-                createSettings();
-
-                break;
+                currentAnimationIndex++;
             }
-     
-            default:
-                break;
+            else
+            {
+                currentAnimationIndex = 1;
             }
-    
-    
+
+            StorageManager::SettingsData settingsData = {0, 0, 0, 0, 0, 0, 0};
+            settingsData.animationTime = static_cast<uint16_t>(currentAnimationIndex);
+
+            m_storage.writeSettings(settingsData);
+
+            currentSettingsState = DisplaySettingsState::AnimationTime;
+            createSettings();
+
+            break;
+        }
+        case DisplaySettingsState::SensTime:
+        {
+            if (currentSensorIndex < m_storage.SensorTime_Count)
+            {
+                currentSensorIndex++;
+            }
+            else
+            {
+                currentSensorIndex = 1;
+            }
+
+            StorageManager::SettingsData settingsData = {0, 0, 0, 0, 0, 0, 0};
+            settingsData.sensorTime = static_cast<uint16_t>(currentSensorIndex);
+
+            m_storage.writeSettings(settingsData);
+
+            currentSettingsState = DisplaySettingsState::SensTime;
+            createSettings();
+
+            break;
+        }
+
+        default:
+            break;
+        }
     }
     previousSetButtonState = buttonState;
     return true;
@@ -332,7 +335,7 @@ bool Application::DisplayManager::createSensor()
         driver.drawString(25, 110, "Humidity", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
         driver.drawRoundRect(20, 130, 100, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
         driver.drawString(25, 135, "20.00  %", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-      
+
         currentSensorState = DisplaySensorState::Monitoring;
 
         break;
@@ -366,7 +369,6 @@ bool Application::DisplayManager::createAnimation()
         m_sdCardManager.closeFile();
 
         frameCount = getFrameCount();
-        
 
         driver.drawString(0, 90, "Image found", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
         driver.drawString(0, 110, "In SD card:", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
@@ -401,18 +403,18 @@ bool Application::DisplayManager::createSettings()
     case DisplaySettingsState::Settings_InitialState:
     {
         driver.fillScreen(DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        
+
         driver.drawString(10, 0, "Brightness", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawRoundRect(50,20, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
+        driver.drawRoundRect(50, 20, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
 
         driver.drawString(53, 25, m_storage.getBrightness().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         driver.drawString(5, 55, "AnimateTime", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawRoundRect(50,75, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
+        driver.drawRoundRect(50, 75, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
         driver.drawString(53, 80, m_storage.getAnimationTime().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         driver.drawString(10, 110, "SensorTime", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawRoundRect(50,130, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
+        driver.drawRoundRect(50, 130, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
         driver.drawString(53, 135, m_storage.getSensorTime().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         break;
@@ -420,11 +422,11 @@ bool Application::DisplayManager::createSettings()
     case DisplaySettingsState::Brightness:
     {
         driver.drawString(10, 0, "Brightness", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawRoundRect(50,20, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
+        driver.drawRoundRect(50, 20, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
         driver.drawString(53, 25, m_storage.getBrightness().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         driver.drawString(10, 110, "SensorTime", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawRoundRect(50,130, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
+        driver.drawRoundRect(50, 130, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
         driver.drawString(53, 135, m_storage.getSensorTime().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         break;
@@ -432,11 +434,11 @@ bool Application::DisplayManager::createSettings()
     case DisplaySettingsState::AnimationTime:
     {
         driver.drawString(10, 0, "Brightness", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawRoundRect(50,20, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
+        driver.drawRoundRect(50, 20, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
         driver.drawString(53, 25, m_storage.getBrightness().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         driver.drawString(5, 55, "AnimateTime", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawRoundRect(50,75, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
+        driver.drawRoundRect(50, 75, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
         driver.drawString(53, 80, m_storage.getAnimationTime().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         break;
@@ -444,11 +446,11 @@ bool Application::DisplayManager::createSettings()
     case DisplaySettingsState::SensTime:
     {
         driver.drawString(5, 55, "AnimateTime", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawRoundRect(50,75, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
+        driver.drawRoundRect(50, 75, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
         driver.drawString(53, 80, m_storage.getAnimationTime().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         driver.drawString(10, 110, "SensorTime", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
-        driver.drawRoundRect(50,130, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
+        driver.drawRoundRect(50, 130, 40, 30, 3, DriverLayer::DisplayDriver::DisplayDriverColor::BLUE);
         driver.drawString(53, 135, m_storage.getSensorTime().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
         break;
@@ -467,13 +469,12 @@ bool Application::DisplayManager::animation()
     static uint32_t animationCounter;
     uint32_t currentTime = HAL_GetTick();
 
-    if(currentTime - imageShowedLastTime <= m_storage.getSettings().animationTime * 1000)
+    if (currentTime - imageShowedLastTime <= m_storage.getSettings().animationTime * 1000)
     {
         return true;
-
     }
 
-    if(animationCounter >= frameCount)
+    if (animationCounter >= frameCount)
     {
         m_sdCardManager.openFile(fileImagesName);
         animationCounter = 0;
@@ -482,16 +483,32 @@ bool Application::DisplayManager::animation()
     {
         animationCounter++;
     }
-    
+
     uint32_t offset = animationCounter * frameSize;
 
-    m_sdCardManager.seekFile(fileImagesName, offset);
-    m_sdCardManager.readImage(imageBuffer, frameSize);
-
-    driver.drawImage(imageBuffer);
+    if( m_sdCardManager.seekFile(fileImagesName, offset) &&
+        m_sdCardManager.readImage(imageBuffer, frameSize))
+    {
+        driver.drawImage(imageBuffer);
+    }
+    else
+    {
+        if(!tryResolveSDCardIssue(animationTryCount))
+        {
+            mainMenuHadle(ButtonManager::ButtonState::ShortPress);
+            return false;
+        }
+        else
+        {
+            m_sdCardManager.openFile(fileImagesName);
+            m_sdCardManager.seekFile(fileImagesName, offset);
+            m_sdCardManager.readImage(imageBuffer, frameSize);
+            driver.drawImage(imageBuffer);
+        }
+    }
 
     imageShowedLastTime = currentTime;
-    
+
     return true;
 }
 
@@ -499,22 +516,21 @@ bool Application::DisplayManager::sensorExecute()
 {
     uint32_t currentTime = HAL_GetTick();
 
-    if(currentTime - sensorUpdatedLastTime <= m_storage.getSettings().sensorTime * 1000)
+    if (currentTime - sensorUpdatedLastTime <= m_storage.getSettings().sensorTime * 1000)
     {
-        if(sensorNeedDataUpdate)
+        if (sensorNeedDataUpdate)
         {
-            if(currentTime - sensorUpdatedLastTime >= m_storage.SensorTime_Measurement)
+            if (currentTime - sensorUpdatedLastTime >= m_storage.SensorTime_Measurement)
             {
-                if(sensor.getStatus() == DriverLayer::SensorDriver::SensorStatus::Ready)
+                if (sensor.getStatus() == DriverLayer::SensorDriver::SensorStatus::Ready)
                 {
                     sensor.readData();
-                    driver.drawString(25, 75,  sensor.getData().temperatureStr.c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
+                    driver.drawString(25, 75, sensor.getData().temperatureStr.c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
                     driver.drawString(25, 135, sensor.getData().humidityStr.c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
                     sensorNeedDataUpdate = false;
                     return true;
                 }
             }
-            
         }
 
         return true;
@@ -523,7 +539,7 @@ bool Application::DisplayManager::sensorExecute()
     sensor.run();
     sensorNeedDataUpdate = true;
     sensorUpdatedLastTime = currentTime;
-    
+
     return true;
 }
 
@@ -533,29 +549,28 @@ uint32_t Application::DisplayManager::getFrameCount()
 
     uint32_t result = 0;
 
-    for (char c : raw_chars) 
+    for (char c : raw_chars)
     {
-        if (c != 'X' && c != 'x') 
+        if (c != 'X' && c != 'x')
         {
-            if (c >= '0' && c <= '9') 
+            if (c >= '0' && c <= '9')
             {
                 result = (result * 10) + (c - '0');
             }
         }
     }
-    
-    return result;
 
+    return result;
 }
 
-etl::string<Application::DisplayManager::maxCountLength> Application::DisplayManager::getImagesCount() 
+etl::string<Application::DisplayManager::maxCountLength> Application::DisplayManager::getImagesCount()
 {
-  etl::string<maxCountLength> ver;
+    etl::string<maxCountLength> ver;
 
-  char countBuf[maxCountLength];
-  snprintf(countBuf, sizeof(countBuf), "%lu", frameCount);
-  ver.repair();
+    char countBuf[maxCountLength];
+    snprintf(countBuf, sizeof(countBuf), "%lu", frameCount);
+    ver.repair();
 
-  ver = countBuf;
-  return ver;
+    ver = countBuf;
+    return ver;
 }
