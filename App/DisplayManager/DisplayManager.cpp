@@ -23,6 +23,8 @@ bool Application::DisplayManager::createInit()
         {
            HAL_Delay(2000);
         }
+        driver.drawImage((const uint16_t*)Images::SDCardResolvedIssue);
+        HAL_Delay(1000);
         
     }
 
