@@ -6,6 +6,8 @@ extern UINT br;
 bool Application::SDCardManager::init() 
 {
     FRESULT res;
+    res = f_mount(&fs, "", 0);
+    
 	res = f_mount(&fs, "", 1);
 	if (res != FR_OK )
 	{

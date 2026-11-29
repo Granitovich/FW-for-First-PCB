@@ -17,7 +17,13 @@ bool Application::DisplayManager::createInit()
         driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
         driver.drawImage((const uint16_t*)Images::MemoryCardErrorPortrait);
         driver.brightSet( static_cast<DriverLayer::DisplayDriver::DriverBrightness>(DriverLayer::DisplayDriver::BrightnessLevel_MAX));
-        return false;
+        
+        //Try to connect to sd
+        while (!m_sdCardManager.init())
+        {
+           HAL_Delay(2000);
+        }
+        
     }
 
     driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
