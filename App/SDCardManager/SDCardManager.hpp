@@ -16,7 +16,7 @@ namespace Application
         bool init();
         bool openFile(const char* filename);
         bool readImage(uint16_t* imageBuffer, uint32_t bufferSize);
-        bool readFile(char* fileBuffer, uint32_t bufferSize);
+        bool readFile(char* fileBuffer, uint32_t bufferSize, uint32_t& bytesRead);
         bool seekFile(const char* filename, uint32_t offset);
         bool closeFile();
        

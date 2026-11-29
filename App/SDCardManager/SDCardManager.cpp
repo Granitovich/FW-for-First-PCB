@@ -34,14 +34,22 @@ bool Application::SDCardManager::readImage(uint16_t* imageBuffer, uint32_t buffe
     }
     return true;
 }
-bool Application::SDCardManager::readFile(char* fileBuffer, uint32_t bufferSize) 
+bool Application::SDCardManager::readFile(char* fileBuffer, uint32_t bufferSize, uint32_t& bytesRead)
 {
-    FRESULT res;
-    res = f_read(&file, fileBuffer,  f_size(&file), &br);
-    if (res != FR_OK || br != bufferSize)
+    bytesRead = 0;
+    const FSIZE_t fileSize = f_size(&file);
+    if (fileSize > bufferSize)
     {
         return false;
     }
+
+    const FRESULT res = f_read(&file, fileBuffer, static_cast<UINT>(fileSize), &br);
+    if (res != FR_OK)
+    {
+        return false;
+    }
+
+    bytesRead = br;
     return true;
 }
 bool Application::SDCardManager::seekFile(const char* filename, uint32_t offset) 

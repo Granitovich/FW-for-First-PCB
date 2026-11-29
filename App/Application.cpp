@@ -13,8 +13,8 @@
 
 extern I2C_HandleTypeDef hi2c2;
 extern SPI_HandleTypeDef hspi3;
-extern bool buttonChangedPressed;
-extern bool buttonSetPressed;
+extern volatile bool buttonChangedPressed;
+extern volatile bool buttonSetPressed;
 
 // This is the C++ code that will run in the main loop.
 void App::run() 

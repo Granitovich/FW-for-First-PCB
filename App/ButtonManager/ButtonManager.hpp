@@ -15,11 +15,11 @@ namespace Application
             Pressing
         } ButtonState;
 
-        ButtonManager(bool& buttonChangedPressed, bool& buttonSetPressed) : m_buttonChangedPressed(buttonChangedPressed), m_buttonSetPressed(buttonSetPressed) {}
+        ButtonManager(volatile bool& buttonChangedPressed, volatile bool& buttonSetPressed) : m_buttonChangedPressed(buttonChangedPressed), m_buttonSetPressed(buttonSetPressed) {}
         ButtonState GetChangedButtonState() { return currentChangedButtonState; }
         ButtonState GetSetButtonState()     { return currentSetButtonState;     }
         void run();
-        void updateButtonState(ButtonState buttonState, GPIO_TypeDef* buttonPort, uint32_t buttonPin, uint32_t& buttonPressTime, ButtonState& currentState, bool& m_buttonPressed);
+        void updateButtonState(ButtonState buttonState, GPIO_TypeDef* buttonPort, uint32_t buttonPin, uint32_t& buttonPressTime, ButtonState& currentState, volatile bool& m_buttonPressed);
 
     private:
           
@@ -32,8 +32,8 @@ namespace Application
         uint32_t buttonChangedPressTime = 0;
         uint32_t buttonSetPressTime     = 0;
 
-        bool& m_buttonChangedPressed;
-        bool& m_buttonSetPressed;
+        volatile bool& m_buttonChangedPressed;
+        volatile bool& m_buttonSetPressed;
 
         uint32_t buttonChangedPin = BUTTON_CHANGE_Pin;
         uint32_t buttonSetPin    = BUTTON_SET_Pin;

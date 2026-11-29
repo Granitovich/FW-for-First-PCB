@@ -4,7 +4,7 @@
 #include <cstdlib>
 using namespace DriverLayer;
 
-extern bool transferComplete;
+extern volatile bool transferComplete;
 extern TIM_HandleTypeDef htim2;
 uint8_t DisplayDriver::transferDmaBuffer[DisplayDriver::DisplayDriverConstant::DMA_BUFFER_SIZE];
 /*

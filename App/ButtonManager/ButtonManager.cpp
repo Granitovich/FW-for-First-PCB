@@ -1,7 +1,7 @@
 #include "ButtonManager.hpp" 
 
 
-void Application::ButtonManager::updateButtonState(ButtonState buttonState, GPIO_TypeDef* buttonPort, uint32_t buttonPin, uint32_t& buttonPressTime, ButtonState& currentState, bool& m_buttonPressed)
+void Application::ButtonManager::updateButtonState(ButtonState buttonState, GPIO_TypeDef* buttonPort, uint32_t buttonPin, uint32_t& buttonPressTime, ButtonState& currentState, volatile bool& m_buttonPressed)
 {
     if (m_buttonPressed || HAL_GPIO_ReadPin(buttonPort, buttonPin) == GPIO_PIN_RESET)
     {

@@ -55,22 +55,37 @@ bool Application::DisplayManager::createInit()
 {
     DriverLayer::SensorDriver::SensorStatus statusOk = DriverLayer::SensorDriver::SensorStatus::OK; 
 
-    driver.init();
+    if (!driver.init())
+    {
+        return false;
+    }
 
-    m_storage.restoreSettings();
+    if (!m_storage.restoreSettings())
+    {
+        return false;
+    }
 
     if (!m_sdCardManager.init())
     {
-        tryResolveSDCardIssue(UINT32_MAX);
+        if (!tryResolveSDCardIssue(UINT32_MAX))
+        {
+            return false;
+        }
     }
 
     if( sensor.init() != statusOk )
     {
-        tryResolveSensorIssue(UINT32_MAX);
+        if (!tryResolveSensorIssue(UINT32_MAX))
+        {
+            return false;
+        }
     }
 
-    sensor.setMode(DriverLayer::SensorDriver::SensorMeasurementMode::SingleShot);
-    sensor.run();
+    if (sensor.setMode(DriverLayer::SensorDriver::SensorMeasurementMode::SingleShot) != statusOk ||
+        sensor.run() != statusOk)
+    {
+        return false;
+    }
 
     driver.setRotation(DriverLayer::DisplayDriver::DisplayDriverRotation::Portrait);
 
@@ -397,17 +412,27 @@ bool Application::DisplayManager::createAnimation()
         driver.drawString(15, 10, "Animation", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
         driver.drawString(40, 50, "Mode", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
 
-        m_sdCardManager.openFile(fileCountName);
-        m_sdCardManager.readFile(readWriteBuffer, sizeof(readWriteBuffer));
-        m_sdCardManager.closeFile();
-
-        frameCount = getFrameCount();
+        frameCount = 0;
+        uint32_t bytesRead = 0;
+        if (m_sdCardManager.openFile(fileCountName))
+        {
+            const bool readOk = m_sdCardManager.readFile(
+                readWriteBuffer, sizeof(readWriteBuffer), bytesRead);
+            const bool closeOk = m_sdCardManager.closeFile();
+            if (readOk && closeOk)
+            {
+                frameCount = getFrameCount(bytesRead);
+            }
+        }
 
         driver.drawString(0, 90, "Image found", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
         driver.drawString(0, 110, "In SD card:", Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::LIGHT_GRAY, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
         driver.drawString(50, 130, getImagesCount().c_str(), Font_11x18, DriverLayer::DisplayDriver::DisplayDriverColor::GREEN, DriverLayer::DisplayDriver::DisplayDriverColor::BLACK);
         HAL_Delay(1000);
-        m_sdCardManager.openFile(fileImagesName);
+        if (frameCount > 0 && !m_sdCardManager.openFile(fileImagesName))
+        {
+            frameCount = 0;
+        }
 
         currentAnimationsState = DisplayAnimationsState::Animate;
 
@@ -500,6 +525,11 @@ bool Application::DisplayManager::createSettings()
 bool Application::DisplayManager::animation()
 {
     static uint32_t animationCounter;
+    if (frameCount == 0)
+    {
+        return true;
+    }
+
     uint32_t currentTime = HAL_GetTick();
 
     if (currentTime - imageShowedLastTime <= m_storage.getSettings().animationTime * 1000)
@@ -576,14 +606,13 @@ bool Application::DisplayManager::sensorExecute()
     return true;
 }
 
-uint32_t Application::DisplayManager::getFrameCount()
+uint32_t Application::DisplayManager::getFrameCount(uint32_t bytesRead)
 {
-    etl::string<maxCountLength> raw_chars(readWriteBuffer, maxCountLength);
-
     uint32_t result = 0;
 
-    for (char c : raw_chars)
+    for (uint32_t i = 0; i < bytesRead; ++i)
     {
+        const char c = readWriteBuffer[i];
         if (c != 'X' && c != 'x')
         {
             if (c >= '0' && c <= '9')
