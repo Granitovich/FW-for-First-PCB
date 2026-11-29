@@ -23,7 +23,7 @@ bool Application::DisplayManager::tryResolveSDCardIssue(uint32_t tryCount)
     }
     driver.drawImage((const uint16_t *)Images::SDCardResolvedIssue);
     HAL_Delay(1000);
-
+    driver.brightSet(static_cast<DriverLayer::DisplayDriver::DriverBrightness>(m_storage.getSettings().brightLevel));
     return true;
 }
 bool Application::DisplayManager::createInit()
