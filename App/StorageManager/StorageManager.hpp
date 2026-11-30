@@ -26,6 +26,8 @@ namespace Application
         bool restoreSettings();
         bool writeSettings(SettingsData& data);
         SettingsData getSettings() { return settingsData; }
+        uint32_t getSensorTimeDelay();
+        uint32_t getAnimationTimeDelay();
 
         static constexpr uint8_t versionBufferSize = 18;
         etl::string<versionBufferSize> getVersion() const;
@@ -46,20 +48,20 @@ namespace Application
         typedef enum 
         {
             AnimationTime_1s  = 1,
-            AnimationTime_3s = 3,
-            AnimationTime_5s = 5,
-            AnimationTime_10s = 10,
-            AnimationTime_25s = 25,
+            AnimationTime_3s = 2,
+            AnimationTime_5s = 3,
+            AnimationTime_10s = 4,
+            AnimationTime_25s = 5,
             AnimationTime_Count = 5,
         } AnimationTimeModes;
 
         typedef enum
         {
             SensorTime_1s  = 1,
-            SensorTime_3s = 3,
-            SensorTime_5s = 5,
-            SensorTime_10s = 10,
-            SensorTime_25s = 25,
+            SensorTime_3s = 2,
+            SensorTime_5s = 3,
+            SensorTime_10s = 4,
+            SensorTime_25s = 5,
             SensorTime_Count = 5,
             SensorTime_Measurement = 200,
         } SensorTimeModes;

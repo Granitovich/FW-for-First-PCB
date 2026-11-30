@@ -57,7 +57,6 @@ bool Application::DisplayManager::createInit()
 
     driver.init();
   
-
     if (!m_storage.restoreSettings())
     {
         return false;
@@ -530,12 +529,12 @@ bool Application::DisplayManager::animation()
 
     uint32_t currentTime = HAL_GetTick();
 
-    if (currentTime - imageShowedLastTime <= m_storage.getSettings().animationTime * 1000)
+    if (currentTime - imageShowedLastTime <= m_storage.getAnimationTimeDelay() * 1000)
     {
         return true;
     }
 
-    if (animationCounter >= frameCount)
+    if (animationCounter >= frameCount - 1)
     {
         m_sdCardManager.openFile(fileImagesName);
         animationCounter = 0;
@@ -577,7 +576,7 @@ bool Application::DisplayManager::sensorExecute()
 {
     uint32_t currentTime = HAL_GetTick();
 
-    if (currentTime - sensorUpdatedLastTime <= m_storage.getSettings().sensorTime * 1000)
+    if (currentTime - sensorUpdatedLastTime <= m_storage.getSensorTimeDelay() * 1000)
     {
         if (sensorNeedDataUpdate)
         {

@@ -5,9 +5,9 @@
 #include "main.h"
 
 bool Application::StorageManager::restoreDefaultSettings() {
-  settingsData.animationTime = AnimationTimeModes::AnimationTime_10s;
-  settingsData.brightLevel = BrightnessModes::Brightness_10;
-  settingsData.sensorTime = SensorTimeModes::SensorTime_10s;
+  settingsData.animationTime = AnimationTimeModes::AnimationTime_1s;
+  settingsData.brightLevel = BrightnessModes::Brightness_MAX;
+  settingsData.sensorTime = SensorTimeModes::SensorTime_1s;
   settingsData.currentMode = CurrentModes::AnimationMode;
 
   settingsData.versionMajor = version.MAJOR;
@@ -109,38 +109,38 @@ bool Application::StorageManager::writeSettings(SettingsData &data) {
 
 bool Application::StorageManager::verifyData(SettingsData &data) {
 
-  if ((data.brightLevel != BrightnessModes::Brightness_5)  ||
-      (data.brightLevel != BrightnessModes::Brightness_10) ||
-      (data.brightLevel != BrightnessModes::Brightness_30) ||
-      (data.brightLevel != BrightnessModes::Brightness_40) ||
+  if ((data.brightLevel != BrightnessModes::Brightness_5)  &&
+      (data.brightLevel != BrightnessModes::Brightness_10) &&
+      (data.brightLevel != BrightnessModes::Brightness_30) &&
+      (data.brightLevel != BrightnessModes::Brightness_40) &&
       (data.brightLevel != BrightnessModes::Brightness_MAX)) {
     return false;
   }
 
-  if ((data.animationTime != AnimationTimeModes::AnimationTime_1s)  ||
-      (data.animationTime != AnimationTimeModes::AnimationTime_3s)  ||
-      (data.animationTime != AnimationTimeModes::AnimationTime_5s)  ||
-      (data.animationTime != AnimationTimeModes::AnimationTime_10s) ||
+  if ((data.animationTime != AnimationTimeModes::AnimationTime_1s)  &&
+      (data.animationTime != AnimationTimeModes::AnimationTime_3s)  &&
+      (data.animationTime != AnimationTimeModes::AnimationTime_5s)  &&
+      (data.animationTime != AnimationTimeModes::AnimationTime_10s) &&
       (data.animationTime != AnimationTimeModes::AnimationTime_25s)) {
     return false;
   }
 
-  if ((data.sensorTime != SensorTimeModes::SensorTime_1s)  ||
-      (data.sensorTime != SensorTimeModes::SensorTime_3s)  ||
-      (data.sensorTime != SensorTimeModes::SensorTime_5s)  ||
-      (data.sensorTime != SensorTimeModes::SensorTime_10s) ||
+  if ((data.sensorTime != SensorTimeModes::SensorTime_1s)  &&
+      (data.sensorTime != SensorTimeModes::SensorTime_3s)  &&
+      (data.sensorTime != SensorTimeModes::SensorTime_5s)  &&
+      (data.sensorTime != SensorTimeModes::SensorTime_10s) &&
       (data.sensorTime != SensorTimeModes::SensorTime_25s)) {
     return false;
   }
 
-  if ((data.currentMode != CurrentModes::SettingsMode)  ||
-      (data.currentMode != CurrentModes::AnimationMode) ||
+  if ((data.currentMode != CurrentModes::SettingsMode)  &&
+      (data.currentMode != CurrentModes::AnimationMode) &&
       (data.currentMode != CurrentModes::SensorMode)) {
     return false;
   }
 
-  if ((data.versionMajor != version.MAJOR) ||
-      (data.versionMinor != version.MINOR) ||
+  if ((data.versionMajor != version.MAJOR) &&
+      (data.versionMinor != version.MINOR) &&
       (data.versionPatch != version.PATCH)) {
     return false;
   }
@@ -261,4 +261,66 @@ Application::StorageManager::getSensorTime() const {
 
   ver = versionBuf;
   return ver;
+}
+
+uint32_t Application::StorageManager::getSensorTimeDelay()
+{
+  uint32_t sensorTime =  0;
+  
+  switch (settingsData.sensorTime) 
+  {
+    case SensorTimeModes::SensorTime_1s: {
+      sensorTime = 1;
+      break;
+    }
+    case SensorTimeModes::SensorTime_3s: {
+      sensorTime = 3;
+      break;
+    }
+    case SensorTimeModes::SensorTime_5s: {
+      sensorTime = 5;
+      break;
+    }
+    case SensorTimeModes::SensorTime_10s: {
+      sensorTime = 10;
+      break;
+    }
+    case SensorTimeModes::SensorTime_25s: {
+      sensorTime = 25;
+      break;
+    }
+  }
+
+  return sensorTime;
+}
+
+uint32_t Application::StorageManager::getAnimationTimeDelay()
+{
+  uint32_t animationTime =  0;
+  
+  switch (settingsData.animationTime) 
+  {
+    case AnimationTimeModes::AnimationTime_1s: {
+      animationTime = 1;
+      break;
+    }
+    case AnimationTimeModes::AnimationTime_3s: {
+      animationTime = 3;
+      break;
+    }
+    case AnimationTimeModes::AnimationTime_5s: {
+      animationTime = 5;
+      break;
+    }
+    case AnimationTimeModes::AnimationTime_10s: {
+      animationTime = 10;
+      break;
+    }
+    case AnimationTimeModes::AnimationTime_25s: {
+      animationTime = 25;
+      break;
+    }
+  }
+
+  return animationTime;
 }

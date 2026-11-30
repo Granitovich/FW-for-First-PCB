@@ -34,7 +34,6 @@ void App::run()
   Application::ButtonManager btnManager(buttonChangedPressed, buttonSetPressed);
   Application::SDCardManager sdCardManager;
   Application::DisplayManager display(displayDriver, sensorDriver, btnManager, storage, sdCardManager);
-  //storage.restoreSettings();
   
   if(!display.createInit())
   {
